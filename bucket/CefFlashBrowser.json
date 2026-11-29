@@ -1,10 +1,10 @@
 {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "CefFlashBrowser",
     "homepage": "https://github.com/Mzying2001/CefFlashBrowser",
     "license": "MIT",
-    "url": "https://github.com/Mzying2001/CefFlashBrowser/releases/download/2.0.0/FlashBrowser_x64_v2.0.0.zip",
-    "hash": "7c38d7197e76d3f6e7dcb32866d9949524379260a808de49a52494577034cdea",
+    "url": "https://github.com/Mzying2001/CefFlashBrowser/releases/download/2.1.0/FlashBrowser_x64_v2.1.0.zip",
+    "hash": "2a707cc9d48b6f16f55f39d81bc4ab13b6bc9e6f84481992f497e865ff61aa75",
     "shortcuts": [
         [
             "CefFlashBrowser.exe",
