@@ -1,10 +1,10 @@
 {
-    "version": "1.20.0",
+    "version": "1.21.1",
     "description": "哔哩哔哩",
     "homepage": "https://www.bilibili.com",
     "license": "Freeware",
-    "url": "https://dl.hdslb.com/mobile/pack/bili_win/30389763/public/bilibili-setup-v1.20.0.exe#/dl.7z",
-    "hash": "1dfdea7d7ebb11405b80084fcce94d9fc06c002b9c527a4f57397753dd753372",
+    "url": "https://dl.hdslb.com/mobile/pack/bili_win/32834692/public/bilibili-setup-v1.21.1.exe#/dl.7z",
+    "hash": "9eacce6a1bc57b0bdd53386b1091ac0f0e0ea36eafa3ddad29dfcf68a7fef298",
     "pre_install": [
         "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
         "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse"
