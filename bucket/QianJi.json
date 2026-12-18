@@ -1,11 +1,11 @@
 {
-    "version": "4511_1582",
+    "version": "464_1615",
     "description": "钱迹",
     "homepage": "https://qianjiapp.com",
     "license": "Freeware",
-    "url": "https://app.qianjiapp.com/qianji_4511_1582.zip",
-    "hash": "29505948767b18baf1c91713e658074adb8a80f67541bd9d4c8f1dc97a399d8e",
-    "extract_dir": "qianji_4511_1582",
+    "url": "https://app.qianjiapp.com/qianji_464_1615.zip",
+    "hash": "d271871b40ecc3774a36152d5d2b5547ed8a708799854a294a7302e82852fbbe",
+    "extract_dir": "qianji_464_1615",
     "shortcuts": [
         [
             "qianji.exe",
