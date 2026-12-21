@@ -124,161 +124,161 @@ $in_progress = 0
 $Queue | ForEach-Object {
     $name, $json, $file = $_
 
-    $substitutions = Get-VersionSubstitution $json.version # 'autoupdate.ps1'
-
-    $wc = New-Object Net.Webclient
-    if ($json.checkver.useragent) {
-        $wc.Headers.Add('User-Agent', (substitute $json.checkver.useragent $substitutions))
-    } else {
-        $wc.Headers.Add('User-Agent', (Get-UserAgent))
-    }
-
-    # Not Specified
-    $url = $json.homepage
-    $regex = ''
-    $jsonpath = ''
-    $xpath = ''
-    $replace = ''
-
-    if ($json.checkver.url) {
-        $url = $json.checkver.url
-    }
-
-    if ($json.checkver.re) {
-        $regex = $json.checkver.re
-    } elseif ($json.checkver.regex) {
-        $regex = $json.checkver.regex
-    }
-
-    ## GitHub
-    #
-    # ```json
-    # "homepage": "<valid-repository-url>",
-    # "checkver": "github"
-    # ```
-    #
-    # or
-    #
-    # ```json
-    # "checkver": {
-    #     "github": "<valid-repository-url-or-repository-api-url>"
-    # }
-    # ```
-    if (($json.checkver -eq 'github') -or $json.checkver.github) {
-        $githubUrlPattern = '^https://((www\.)?github\.com/[\w.-]+/[\w.-]+/?|api\.github\.com/repos/[\w.-]+/[\w.-]+/.+)$'
-
-        $inputGithubUrl = $json.homepage
-        $fieldUsed = 'homepage'
-        if ($json.checkver.github) {
-            $inputGithubUrl = $json.checkver.github
-            $fieldUsed = 'checkver.github'
-        }
-
-        if ($inputGithubUrl -notmatch $githubUrlPattern) {
-            error "$name checkver expects $fieldUsed to be a valid GitHub repository URL"
-            if ($FailedApps) { $FailedApps[$file] = [bool]$ForceUpdate }
-            return
-        }
-
-        $url = $inputGithubUrl.TrimEnd('/')
-        if ($url -notlike 'https://api.github.com*') {
-            $url = $url + '/releases/latest'
-        }
-
-        if ($GitHubToken) {
-            $url = $url -replace '//(www\.)?github\.com/', '//api.github.com/repos/'
-            $wc.Headers.Add('Authorization', "token $GitHubToken")
-        }
-
-        if ($url -like 'https://api.github.com*') {
-            # Default jsonpath/regex in GitHub API mode
-            if (-not $json.checkver.script) {
-                $jsonpath = '$.tag_name'
-            }
-            if (-not $regex) {
-                $regex = '(?:v|V)?([\d.-]+)'
-            }
-        } elseif (-not $regex) {
-            # Default regex in GitHub HTML mode
-            $regex = '/releases/tag/(?:v|V)?([\d.-]+)'
-        }
-    }
-
-    # SourceForge
-    if ($regex) {
-        $sourceforgeRegex = $regex
-    } else {
-        $sourceforgeRegex = '(?!\.)([\d.]+)(?<=\d)'
-    }
-    if ($json.checkver -eq 'sourceforge') {
-        if ($json.homepage -match '//(sourceforge|sf)\.net/projects/(?<project>[^/]+)(/files/(?<path>[^/]+))?|//(?<project>[^.]+)\.(sourceforge\.(net|io)|sf\.net)') {
-            $project = $Matches['project']
-            $path = $Matches['path']
-        } else {
-            $project = strip_ext $name
-        }
-        $url = "https://sourceforge.net/projects/$project/rss"
-        if ($path) {
-            $url = $url + '?path=/' + $path.TrimStart('/')
-        }
-        $regex = "CDATA\[/$path/.*?$sourceforgeRegex.*?\]".Replace('//', '/')
-    }
-    if ($json.checkver.sourceforge) {
-        if ($json.checkver.sourceforge -is [System.String] -and $json.checkver.sourceforge -match '(?<project>[\w-]*)(/(?<path>.*))?') {
-            $project = $Matches['project']
-            $path = $Matches['path']
-        } else {
-            $project = $json.checkver.sourceforge.project
-            $path = $json.checkver.sourceforge.path
-        }
-        $url = "https://sourceforge.net/projects/$project/rss"
-        if ($path) {
-            $url = $url + '?path=/' + $path.TrimStart('/')
-        }
-        $regex = "CDATA\[/$path/.*?$sourceforgeRegex.*?\]".Replace('//', '/')
-    }
-
-    if ($json.checkver.jp) {
-        $jsonpath = $json.checkver.jp
-    }
-    if ($json.checkver.jsonpath) {
-        $jsonpath = $json.checkver.jsonpath
-    }
-    if ($json.checkver.xpath) {
-        $xpath = $json.checkver.xpath
-    }
-
-    if ($json.checkver.replace -is [System.String]) { # If `checkver` is [System.String], it has a method called `Replace`
-        $replace = $json.checkver.replace
-    }
-
-    if (!$jsonpath -and !$regex -and !$xpath) {
-        $regex = $json.checkver
-    }
-
-    $reverse = $json.checkver.reverse -and $json.checkver.reverse -eq 'true'
-
-    $url = substitute $url $substitutions
-
-    $state = New-Object psobject @{
-        app      = $name
-        file     = $file
-        url      = $url
-        regex    = $regex
-        json     = $json
-        jsonpath = $jsonpath
-        xpath    = $xpath
-        reverse  = $reverse
-        replace  = $replace
-    }
-
-    get_config PRIVATE_HOSTS | Where-Object { $_ -ne $null -and $url -match $_.match } | ForEach-Object {
-        (ConvertFrom-StringData -StringData $_.Headers).GetEnumerator() | ForEach-Object {
-            $wc.Headers[$_.Key] = $_.Value
-        }
-    }
-
     try {
+        $substitutions = Get-VersionSubstitution $json.version # 'autoupdate.ps1'
+
+        $wc = New-Object Net.Webclient
+        if ($json.checkver.useragent) {
+            $wc.Headers.Add('User-Agent', (substitute $json.checkver.useragent $substitutions))
+        } else {
+            $wc.Headers.Add('User-Agent', (Get-UserAgent))
+        }
+
+        # Not Specified
+        $url = $json.homepage
+        $regex = ''
+        $jsonpath = ''
+        $xpath = ''
+        $replace = ''
+
+        if ($json.checkver.url) {
+            $url = $json.checkver.url
+        }
+
+        if ($json.checkver.re) {
+            $regex = $json.checkver.re
+        } elseif ($json.checkver.regex) {
+            $regex = $json.checkver.regex
+        }
+
+        ## GitHub
+        #
+        # ```json
+        # "homepage": "<valid-repository-url>",
+        # "checkver": "github"
+        # ```
+        #
+        # or
+        #
+        # ```json
+        # "checkver": {
+        #     "github": "<valid-repository-url-or-repository-api-url>"
+        # }
+        # ```
+        if (($json.checkver -eq 'github') -or $json.checkver.github) {
+            $githubUrlPattern = '^https://((www\.)?github\.com/[\w.-]+/[\w.-]+/?|api\.github\.com/repos/[\w.-]+/[\w.-]+/.+)$'
+
+            $inputGithubUrl = $json.homepage
+            $fieldUsed = 'homepage'
+            if ($json.checkver.github) {
+                $inputGithubUrl = $json.checkver.github
+                $fieldUsed = 'checkver.github'
+            }
+
+            if ($inputGithubUrl -notmatch $githubUrlPattern) {
+                error "$name checkver expects $fieldUsed to be a valid GitHub repository URL"
+                if ($FailedApps) { $FailedApps[$file] = [bool]$ForceUpdate }
+                return
+            }
+
+            $url = $inputGithubUrl.TrimEnd('/')
+            if ($url -notlike 'https://api.github.com*') {
+                $url = $url + '/releases/latest'
+            }
+
+            if ($GitHubToken) {
+                $url = $url -replace '//(www\.)?github\.com/', '//api.github.com/repos/'
+                $wc.Headers.Add('Authorization', "token $GitHubToken")
+            }
+
+            if ($url -like 'https://api.github.com*') {
+                # Default jsonpath/regex in GitHub API mode
+                if (-not $json.checkver.script) {
+                    $jsonpath = '$.tag_name'
+                }
+                if (-not $regex) {
+                    $regex = '(?:v|V)?([\d.-]+)'
+                }
+            } elseif (-not $regex) {
+                # Default regex in GitHub HTML mode
+                $regex = '/releases/tag/(?:v|V)?([\d.-]+)'
+            }
+        }
+
+        # SourceForge
+        if ($regex) {
+            $sourceforgeRegex = $regex
+        } else {
+            $sourceforgeRegex = '(?!\.)([\d.]+)(?<=\d)'
+        }
+        if ($json.checkver -eq 'sourceforge') {
+            if ($json.homepage -match '//(sourceforge|sf)\.net/projects/(?<project>[^/]+)(/files/(?<path>[^/]+))?|//(?<project>[^.]+)\.(sourceforge\.(net|io)|sf\.net)') {
+                $project = $Matches['project']
+                $path = $Matches['path']
+            } else {
+                $project = strip_ext $name
+            }
+            $url = "https://sourceforge.net/projects/$project/rss"
+            if ($path) {
+                $url = $url + '?path=/' + $path.TrimStart('/')
+            }
+            $regex = "CDATA\[/$path/.*?$sourceforgeRegex.*?\]".Replace('//', '/')
+        }
+        if ($json.checkver.sourceforge) {
+            if ($json.checkver.sourceforge -is [System.String] -and $json.checkver.sourceforge -match '(?<project>[\w-]*)(/(?<path>.*))?') {
+                $project = $Matches['project']
+                $path = $Matches['path']
+            } else {
+                $project = $json.checkver.sourceforge.project
+                $path = $json.checkver.sourceforge.path
+            }
+            $url = "https://sourceforge.net/projects/$project/rss"
+            if ($path) {
+                $url = $url + '?path=/' + $path.TrimStart('/')
+            }
+            $regex = "CDATA\[/$path/.*?$sourceforgeRegex.*?\]".Replace('//', '/')
+        }
+
+        if ($json.checkver.jp) {
+            $jsonpath = $json.checkver.jp
+        }
+        if ($json.checkver.jsonpath) {
+            $jsonpath = $json.checkver.jsonpath
+        }
+        if ($json.checkver.xpath) {
+            $xpath = $json.checkver.xpath
+        }
+
+        if ($json.checkver.replace -is [System.String]) { # If `checkver` is [System.String], it has a method called `Replace`
+            $replace = $json.checkver.replace
+        }
+
+        if (!$jsonpath -and !$regex -and !$xpath) {
+            $regex = $json.checkver
+        }
+
+        $reverse = $json.checkver.reverse -and $json.checkver.reverse -eq 'true'
+
+        $url = substitute $url $substitutions
+
+        $state = New-Object psobject @{
+            app      = $name
+            file     = $file
+            url      = $url
+            regex    = $regex
+            json     = $json
+            jsonpath = $jsonpath
+            xpath    = $xpath
+            reverse  = $reverse
+            replace  = $replace
+        }
+
+        get_config PRIVATE_HOSTS | Where-Object { $_ -ne $null -and $url -match $_.match } | ForEach-Object {
+            (ConvertFrom-StringData -StringData $_.Headers).GetEnumerator() | ForEach-Object {
+                $wc.Headers[$_.Key] = $_.Value
+            }
+        }
+
         $wc.Headers.Add('Referer', (strip_filename $url))
         Register-ObjectEvent $wc downloadDataCompleted -ErrorAction Stop | Out-Null
         $wc.DownloadDataAsync($url, $state)
@@ -350,7 +350,10 @@ while ($in_progress -gt 0) {
             }
 
             if ($script) {
-                $page = Invoke-Command ([scriptblock]::Create($script -join "`r`n"))
+                $page = Invoke-Command {
+                    $ErrorActionPreference = 'Stop'
+                    & ([scriptblock]::Create($script -join "`r`n"))
+                }
                 $source = 'the output of script'
             }
 

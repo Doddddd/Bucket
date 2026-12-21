@@ -207,10 +207,12 @@ while ($failedApps.Count -gt 0) {
     $retryApps = @($failedApps.GetEnumerator() | ForEach-Object {
         @{ Path = $_.Key; ForceUpdate = $_.Value }
     })
-    $failedApps.Clear()
-
     foreach ($retryApp in $retryApps) {
-        update_manifests $retryApp.Path -force_update:$retryApp.ForceUpdate
+        if (Test-Path -LiteralPath $retryApp.Path -PathType Leaf) {
+            update_manifests $retryApp.Path -force_update:$retryApp.ForceUpdate
+        } else {
+            error "Failed manifest no longer exists: $($retryApp.Path)"
+        }
     }
 }
 
