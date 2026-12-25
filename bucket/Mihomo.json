@@ -1,10 +1,10 @@
 {
-    "version": "1.19.35",
+    "version": "1.19.36",
     "description": "Mihomo",
     "homepage": "https://github.com/MetaCubeX/mihomo",
     "license": "GPL-3.0",
-    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-windows-amd64-v1.19.35.zip",
-    "hash": "802bfedf75c9ae55dbf8140941467dffb38750e802a2332dc3f6ad66fc436a18",
+    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-v1.19.36.zip",
+    "hash": "be7d4d65be38412824e1e2b0a416ca05ddacaaf74153756b4f0b7285c678cde7",
     "pre_install": "Get-ChildItem \"$dir\\mihomo*.exe\" | Rename-Item -NewName 'mihomo.exe'",
     "bin": [
         [
